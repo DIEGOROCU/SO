@@ -13,6 +13,7 @@ typedef struct {
 
 int main(int argc, char *argv[])
 {
+    // record vive en la pila; fread rellena sus campos al leer un registro completo.
     FILE *file = NULL;
     SimpleRecord record; // Reserva memoria en pila del tamaño total del struct (+ padding)
 
@@ -36,3 +37,23 @@ int main(int argc, char *argv[])
     fclose(file);
     return 0;
 }
+
+/*
+ * Comentarios:
+ *
+ * - main(argc, argv) abre argv[1] como flujo binario, lee registros SimpleRecord y los presenta con printf.
+ *    Devuelve 0 al terminar; exit/err usan estados 1/2 ante argumentos o apertura incorrectos.
+ *
+ * - fopen(path, "rb") devuelve un FILE* o NULL. "rb" solicita lectura binaria, evitando conversiones de texto
+ *    en sistemas que las aplican. err informa errno y finaliza.
+ *
+ * - fread(ptr, size, count, stream) devuelve cuántos elementos completos se leyeron; aquí se pide un registro
+ *    de sizeof(SimpleRecord). Si devuelve menos de uno, el bucle termina; feof() y ferror() permiten
+ *    distinguir fin de archivo de error de lectura.
+ *
+ * - printf imprime el registro y devuelve un número negativo si falla la salida. fclose cierra el flujo y
+ *    puede devolver EOF ante error.
+ *
+ * - La lectura directa de una estructura es dependiente de compilador/arquitectura por el padding y la
+ *    representación de int/double; el archivo binario no es portable tal cual.
+ */

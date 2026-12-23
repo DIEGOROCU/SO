@@ -10,6 +10,7 @@ static pid_t child_pid;
 // SIGALRM mata al hijo cuando supera los cinco segundos de ejecución.
 void alarm_handler(int signal_number)
 {
+    // Los manejadores de señal deben limitarse a operaciones seguras para señales.
     // signal_number contiene el número de la señal recibida.
     (void) signal_number;
     // kill recibe el PID del proceso y la señal que debe enviarle.
@@ -78,3 +79,27 @@ int main(int argc, char **argv)
 
     return EXIT_SUCCESS;
 }
+
+/*
+ * Comentarios:
+ *
+ * - alarm_handler(signal_number) se invoca al recibir SIGALRM y envía SIGKILL al PID global child_pid.
+ *    kill(pid, sig) devuelve 0 si envía la señal o -1 y errno si falla; el código no comprueba ese retorno.
+ *    Los manejadores deben llamar solo funciones async-signal-safe; kill lo es, mientras que printf/perror no
+ *    deben usarse dentro del manejador.
+ *
+ * - signal(SIGALRM, handler) instala la función para la señal y devuelve SIG_ERR si falla. alarm(seconds)
+ *    programa SIGALRM para el proceso tras el tiempo indicado; alarm(0) cancela una alarma pendiente.
+ *
+ * - fork() crea el proceso hijo y devuelve -1 al fallar, 0 en el hijo y su PID al padre. El hijo ejecuta
+ *    execvp(argv[1], &argv[1]); execvp reemplaza su imagen y solo retorna si hay error. _exit termina
+ *    inmediatamente con estado, evitando efectos de buffers stdio.
+ *
+ * - wait(&status) bloquea al padre hasta que un hijo termina y devuelve su PID o -1. Las macros
+ *    WIFEXITED/WEXITSTATUS indican salida normal y su código; WIFSIGNALED/WTERMSIG indican terminación por
+ *    señal y cuál fue.
+ *
+ * - main(argc, argv) instala la alarma, crea un hijo, limita su ejecución a cinco segundos y recoge su estado.
+ *    status es un entero codificado, no se interpreta directamente. Si wait falla, el programa retorna antes
+ *    de cancelar alarm; el manejador también ignora el resultado de kill.
+ */

@@ -56,6 +56,7 @@ passwd_entry_t parse_passwd(char *line) {
 }
 
 void print_passwd_entry(passwd_entry_t *entry, int csv) {
+    // entry debe apuntar a una estructura válida; csv selecciona el formato de salida.
     if (csv == 1) {
         printf("%s,%s,%d,%d,%s,%s,%s\n", 
             entry->login_name ? entry->login_name : "",
@@ -111,3 +112,31 @@ int main(int argc, char *argv[]) {
     fclose(file); // Cerrar archivo abierto con fopen.
     return EXIT_SUCCESS;
 }
+
+/*
+ * Comentarios:
+ *
+ * - parse_passwd(line) divide una línea de /etc/passwd por ':' y devuelve una estructura passwd_entry_t.
+ *    strsep(&line, ":") modifica el puntero line para avanzar al siguiente campo y devuelve cada fragmento;
+ *    atoi convierte UID/GID a int y strdup crea copias en el heap. Las copias deben liberarse con free, como
+ *    hace main. strdup puede devolver NULL si falla; atoi no permite distinguir bien texto inválido de cero.
+ *
+ * - print_passwd_entry(entry, csv) recibe un puntero a la estructura y una bandera de formato; escribe CSV si
+ *    csv vale 1 y texto legible en otro caso. No devuelve estado y no comprueba los posibles errores de
+ *    printf.
+ *
+ * - getopt(argc, argv, "i:c") procesa opciones: -i requiere argumento (optarg) y -c es una bandera. Devuelve
+ *    la letra de la opción o -1 al acabar; un caso default trata opciones desconocidas o argumentos requeridos
+ *    ausentes como error.
+ *
+ * - fopen(path, "r") devuelve un FILE* o NULL si falla, y perror muestra la causa usando errno. fgets(buffer,
+ *    size, file) lee como máximo size-1 caracteres y devuelve NULL al llegar al fin o ante error; para
+ *    distinguirlos se consulta ferror(file).
+ *
+ * - fclose(file) cierra el flujo abierto por fopen y devuelve EOF si falla. EXIT_SUCCESS y EXIT_FAILURE
+ *    comunican al sistema el resultado del programa.
+ *
+ * - strsep deja campos vacíos como cadenas vacías; el código no valida todos los campos ni comprueba fallos de
+ *    strdup. También debe evitarse acceder a token[strlen(token)-1] cuando el campo final está vacío. Estas
+ *    limitaciones se explican sin modificar el comportamiento del ejercicio.
+ */

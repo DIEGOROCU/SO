@@ -95,3 +95,23 @@ int main(int argc, char *argv[])
 
 	return 0;
 }
+
+/*
+ * Comentarios:
+ *
+ * - get_size(fname, blocks) usa lstat para sumar los bloques asignados al objeto; recibe blocks como puntero
+ *    acumulador y devuelve 0 o -1. Si es directorio, llama a get_size_dir para recorrer su contenido.
+ *
+ * - get_size_dir(dname, blocks) abre el directorio con opendir, obtiene entradas con readdir, omite "." y
+ *    "..", forma sus rutas y llama a get_size recursivamente. Devuelve -1 si opendir falla y 0 al acabar; el
+ *    código no comprueba los errores de cada llamada recursiva ni distingue EOF de error de readdir.
+ *
+ * - lstat(path, &st) devuelve 0 si obtiene los metadatos o -1 si falla, dejando la causa en errno. S_ISDIR
+ *    inspecciona el tipo en st_mode; st_blocks expresa bloques de 512 B.
+ *
+ * - opendir devuelve DIR* o NULL; readdir devuelve un puntero a una entrada o NULL; closedir libera el flujo.
+ *    snprintf evita escribir fuera de path, pero hay que comprobar su retorno para detectar truncamiento.
+ *
+ * - main(argc, argv) suma los bloques de cada argumento, redondea a KiB y muestra el total. Devuelve 1 si no
+ *    recibe rutas y 0 al finalizar; printf no se comprueba por error.
+ */

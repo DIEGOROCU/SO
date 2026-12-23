@@ -3,6 +3,7 @@
 
 char *loadstr(FILE *input)
 {
+    // Devuelve una cadena heap terminada en NUL o NULL si no puede completar la lectura.
     unsigned char c;
     size_t len = 0;
     long pos;
@@ -72,3 +73,26 @@ int main(int argc, char *argv[])
     fclose(file);
     return 0;
 }
+
+/*
+ * Comentarios:
+ *
+ * - loadstr(input) lee desde el FILE* hasta encontrar el byte NUL que delimita una cadena. Primero guarda la
+ *    posición con ftell(), cuenta bytes y vuelve con fseek(); luego reserva len+1 bytes, lee la cadena y
+ *    devuelve el puntero. El llamador debe liberarlo con free(). Devuelve NULL si ftell/fseek falla, si falta
+ *    el delimitador antes de un error/EOF o si malloc/fread falla; por eso main no puede distinguir EOF de un
+ *    fallo usando solo NULL.
+ *
+ * - ftell(stream) devuelve la posición como long o -1L ante error. fseek(stream, pos, SEEK_SET) reubica el
+ *    flujo desde el principio y devuelve 0 si tuvo éxito, distinto de 0 si falló.
+ *
+ * - fread(ptr, size, count, stream) devuelve el número de elementos completos leídos; aquí se comprueba que
+ *    sea 1 para el byte y len+1 para la cadena completa.
+ *
+ * - malloc(size) devuelve memoria del heap o NULL; free(ptr) la libera. Cada cadena devuelta debe liberarse
+ *    después de usarla para evitar fugas.
+ *
+ * - main(argc, argv) abre argv[1] en modo binario, procesa cadenas y devuelve códigos 0/1/2. fopen devuelve
+ *    NULL si no puede abrir; perror explica errno. El modo "rb" evita traducción de bytes en plataformas que
+ *    distinguen flujos de texto y binarios.
+ */

@@ -7,6 +7,7 @@
 #include <sys/wait.h>
 
 pid_t launch_command(char** argv){
+    // fork duplica el proceso; argv debe terminar en NULL para que execvp lo recorra.
     pid_t pid = fork();
 
     // El hijo sustituye su programa por el comando recibido.
@@ -27,6 +28,7 @@ pid_t launch_command(char** argv){
 
 
 char **parse_command(const char *cmd) {
+    // Convierte palabras separadas por espacios en argv; no interpreta comillas ni escapes.
     // Allocate space for the argv array (initially with space for 10 args)
     size_t argv_size = 10;
     const char *end;
@@ -248,3 +250,29 @@ int main(int argc, char *argv[]) {
         return EXIT_FAILURE;
     }
 }
+
+/*
+ * Comentarios:
+ *
+ * - parse_command(cmd) separa una línea por espacios, reserva cada argumento y devuelve un vector terminado
+ *   en NULL compatible con execvp. El vector y cada cadena viven en el heap y se liberan con free_command.
+ *   malloc/realloc pueden devolver NULL; el código informa con perror y termina. Este parser no soporta
+ *   comillas ni argumentos con espacios.
+ *
+ * - free_command(cmd_argv) libera cada cadena y después el vector. El puntero debe proceder de
+ *   parse_command y terminar en NULL.
+ *
+ * - launch_command(argv) llama a fork: devuelve -1 en error, 0 en el hijo y el PID positivo al padre. El
+ *   hijo llama execvp(argv[0], argv), que reemplaza su proceso y solo retorna si falla; en ese caso perror
+ *   informa errno y _exit termina sin vaciar buffers heredados.
+ *
+ * - run_file(filename, background) lee comandos mediante fgets, crea un proceso por línea y espera
+ *   inmediatamente en modo secuencial o al final en modo -b. Devuelve 0 o -1. fopen devuelve FILE* o
+ *   NULL; fgets devuelve NULL al final o ante error; wait devuelve el PID terminado o -1. status se
+ *   codifica con macros WIFEXITED/WEXITSTATUS, pero aquí se imprime el entero bruto, que no equivale
+ *   directamente al código de salida.
+ *
+ * - main procesa -x/-s/-b con getopt, valida combinaciones y lanza el comando o archivo. getopt devuelve
+ *   la opción o -1; optarg contiene los valores de -x/-s. wait bloquea hasta un hijo y evita zombis. La
+ *   implementación no interpreta comillas y no distingue errores de lectura de EOF en fgets.
+ */

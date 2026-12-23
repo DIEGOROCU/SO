@@ -9,6 +9,7 @@ int sum(int arr[], int n);
 int main() {
     int primes[10]; // Array de tamaño fijo reservado en la pila
     // Se pasa 'primes' por referencia (decaimiento a puntero).
+    // La función escribe directamente en este array; no se necesita malloc ni free.
     compute_primes(primes, 10);
     int total = sum(primes, 10);
     printf("The sum of the first 10 primes is: %d\n", total);
@@ -52,3 +53,24 @@ int is_prime(int x) {
     }
     return 1;
 }
+
+/*
+ * Comentarios:
+ *
+ * - compute_primes(result, n) busca candidatos desde 2 y guarda los n primeros primos en result. result apunta
+ *    al array que proporciona quien llama y n es su capacidad; no devuelve valor. Incrementar x en cada
+ *    iteración evita repetir indefinidamente un candidato compuesto.
+ *
+ * - is_prime(x) devuelve 1 cuando x es primo y 0 cuando es compuesto. Trata 2 de forma explícita y luego solo
+ *    prueba divisores impares. No informa de errores porque su entrada es un entero y su resultado es una
+ *    bandera.
+ *
+ * - sum(arr, n) recorre n enteros desde arr, acumula su suma en total y devuelve el resultado como int. El
+ *    array debe contener al menos n elementos.
+ *
+ * - main no recibe argumentos en esta versión: reserva primes en la pila, llama a las dos funciones y devuelve
+ *    0 al terminar; no hay reserva dinámica que liberar.
+ *
+ * - printf escribe el resultado en la salida estándar; su valor de retorno permite detectar errores de
+ *    escritura, aunque aquí no se comprueba.
+ */

@@ -64,3 +64,28 @@ int main(void)
     close(fd);
     return EXIT_SUCCESS;
 }
+
+/*
+ * Comentarios:
+ *
+ * - main abre output.txt y crea nueve hijos; cada hijo genera cinco caracteres y escribe su bloque en una
+ *    posición absoluta distinta. Devuelve EXIT_SUCCESS o EXIT_FAILURE.
+ *
+ * - open(path, flags, mode) devuelve un descriptor >= 0 o -1 con errno. O_CREAT crea el archivo, O_TRUNC lo
+ *    vacía y O_WRONLY habilita escritura; 0600 limita permisos al dueño.
+ *
+ * - fork() devuelve -1 en error, 0 en el hijo y el PID positivo en el padre. Tras fork, ambos procesos heredan
+ *    fd, pero pwrite permite ubicaciones explícitas sin compartir una posición que avance como ocurriría con
+ *    lseek/write.
+ *
+ * - pwrite(fd, buffer, count, offset) escribe hasta count bytes desde offset y devuelve la cantidad escrita o
+ *    -1. Aquí solo se comprueba -1, no escrituras parciales; los offsets distintos permiten que los hijos
+ *    escriban concurrentemente sin solaparse.
+ *
+ * - wait(NULL) bloquea hasta que termine cualquier hijo y devuelve su PID o -1. Repetirlo hasta no obtener un
+ *    PID espera a los hijos y evita zombis; no se inspeccionan sus estados. close(fd) libera el descriptor
+ *    heredado en cada proceso.
+ *
+ * - No se necesita mutex/semaforo para proteger el contenido porque cada proceso escribe una región diferente
+ *    con pwrite; wait solo sincroniza la terminación antes de cerrar.
+ */

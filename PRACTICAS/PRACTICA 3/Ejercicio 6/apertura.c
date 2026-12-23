@@ -122,3 +122,28 @@ int main(int argc, char *argv[]) {
     return 0;
 }
 
+/*
+ * Comentarios:
+ *
+ * - main(argc, argv) procesa -r, -w y -f, abre el archivo y prueba operaciones de escritura, posicionamiento y
+ *    lectura. Devuelve 0 si completa el flujo y 1 si fallan argumentos, apertura o cierre. Los errores de
+ *    write/read/lseek se muestran con perror.
+ *
+ * - getopt(argc, argv, "rwf:") devuelve la opción encontrada o -1 al terminar; ':' indica que -f requiere
+ *    valor y optarg apunta a ese texto. El código exige -f y al menos -r/-w.
+ *
+ * - open(path, flags, mode) devuelve un descriptor entero o -1 con errno. O_CREAT crea el archivo, O_TRUNC lo
+ *    vacía al abrirlo y O_RDONLY/O_WRONLY/O_RDWR determinan permisos; 0666 se filtra mediante umask. Como
+ *    O_TRUNC se usa siempre, incluso una apertura solo lectura vacía el archivo existente: es un efecto de los
+ *    flags actuales.
+ *
+ * - write(fd, buf, n) devuelve bytes escritos o -1; read(fd, buf, n) devuelve bytes leídos, 0 en EOF o -1. Las
+ *    escrituras pueden ser parciales, aunque el código solo informa -1.
+ *
+ * - lseek(fd, offset, SEEK_SET) cambia la posición y devuelve la nueva posición o -1; SEEK_SET cuenta desde el
+ *    inicio. close(fd) libera el descriptor y devuelve 0 o -1.
+ *
+ * - El descriptor 1 representa stdout. El buffer está en la pila; se añade '\0' tras una lectura positiva para
+ *    poder imprimirlo como cadena. El código intenta ambas operaciones aun si el modo elegido no permite
+ *    alguna, y reporta entonces el error del sistema.
+ */

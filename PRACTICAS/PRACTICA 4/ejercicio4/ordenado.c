@@ -70,3 +70,28 @@ int main(void)
     close(fd);
     return EXIT_SUCCESS;
 }
+
+/*
+ * Comentarios:
+ *
+ * - main abre output.txt, escribe el bloque inicial, crea un hijo por valor de i y espera a cada uno antes de
+ *    que el padre escriba el separador siguiente. Devuelve EXIT_SUCCESS o EXIT_FAILURE según apertura,
+ *    creación, escritura y espera.
+ *
+ * - open(path, flags, mode) devuelve un descriptor o -1 con errno. O_CREAT crea, O_TRUNC vacía y O_WRONLY
+ *    habilita escritura; 0600 concede permisos al propietario.
+ *
+ * - fork() crea un hijo: -1 indica error, 0 identifica al hijo y el padre recibe el PID. El hijo prepara su
+ *    bloque y termina con _exit para evitar vaciar buffers heredados.
+ *
+ * - pwrite(fd, buf, count, offset) escribe en una posición absoluta sin modificar el offset compartido;
+ *    devuelve bytes escritos o -1. Cada bloque ocupa su región fija y el padre añade ceros entre bloques. Solo
+ *    se detecta -1, no una escritura parcial.
+ *
+ * - wait(NULL) bloquea hasta la terminación de un hijo y devuelve su PID o -1. Esperar dentro del bucle fuerza
+ *    que cada hijo termine antes de crear/escribir el siguiente intervalo, aunque las posiciones explícitas de
+ *    pwrite ya evitan carreras por el offset.
+ *
+ * - close(fd) cierra el descriptor. No se usa mutex ni semáforo: wait serializa aquí el trabajo del padre con
+ *    cada hijo y los procesos escriben en offsets separados.
+ */

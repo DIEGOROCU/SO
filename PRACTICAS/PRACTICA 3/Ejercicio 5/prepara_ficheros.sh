@@ -35,3 +35,23 @@ for fichero in subdir fichero1 fichero2 enlaceS enlaceH; do
     stat "$fichero"
 done
 
+# Comentarios:
+#
+# - $# cuenta argumentos y $0/$1 contienen el nombre del script y su primer argumento. [[ ... ]] evalúa
+#   condiciones Bash; exit 1 finaliza con estado de error.
+#
+# - -d comprueba que la ruta exista como directorio. rm -rf borra recursivamente y sin pedir confirmación, por
+#   lo que la variable se protege con comillas para tratarla como una única ruta. El estado de rm no se
+#   comprueba en este script.
+#
+# - mkdir -p crea directorios intermedios sin fallar si ya existen; cd cambia el directorio de trabajo del
+#   proceso shell y puede fallar si la ruta no es accesible.
+#
+# - mkdir crea un subdirectorio, touch crea un archivo vacío o actualiza su fecha, y la redirección >
+#   crea/trunca fichero2 antes de escribir en él. echo -n omite el salto final.
+#
+# - ln -s crea un enlace simbólico y ln sin -s crea un enlace duro; ambos devuelven estado distinto de cero
+#   ante errores (por ejemplo, destino existente), no comprobado aquí.
+#
+# - for recorre los cinco nombres; stat muestra sus metadatos y devuelve error si no puede inspeccionar
+#   alguno. La ruta dada al script se usa para reconstruir el directorio.

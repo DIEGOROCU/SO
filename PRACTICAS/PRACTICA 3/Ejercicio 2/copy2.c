@@ -9,6 +9,7 @@
 
 int copy(int fdo, int fdd)
 {
+	// Copia el contenido byte a byte por bloques; read/write usan descriptores POSIX.
 	char buffer[512];
 	ssize_t bytes_read;
 
@@ -111,3 +112,27 @@ int main(int argc, char *argv[])
 
 	return 0;
 }
+
+/*
+ * Comentarios:
+ *
+ * - copy(fdo, fdd) copia los bytes entre descriptores y devuelve 0 al llegar a EOF o -1 ante error. read
+ *    devuelve cantidad positiva, 0 en EOF o -1; write puede escribir menos de lo pedido, caso tratado aquí
+ *    como fallo EIO.
+ *
+ * - copy_regular(orig, dest) abre y copia un archivo regular; devuelve el resultado de copy o -1 si alguna
+ *    apertura falla. open devuelve un descriptor o -1 con errno; close libera los descriptores, aunque su
+ *    resultado no se comprueba en esta función.
+ *
+ * - copy_link(orig, dest, link_size) reserva memoria para el destino del enlace simbólico, obtiene la ruta con
+ *    readlink y crea un enlace nuevo con symlink. readlink devuelve la longitud copiada o -1 y no agrega NUL;
+ *    malloc devuelve NULL ante falta de memoria y symlink devuelve 0 o -1. La reserva se libera con free en
+ *    todos los caminos tras obtenerla. link_size procede de los metadatos de lstat.
+ *
+ * - main(argc, argv) usa lstat para inspeccionar el propio enlace sin seguirlo y selecciona la copia según
+ *    S_ISREG/S_ISLNK. lstat devuelve 0 o -1; perror informa errno. Devuelve códigos distintos según
+ *    argumentos, inspección, copia o tipo no admitido.
+ *
+ * - lstat/stat rellenan struct stat; lstat no sigue el enlace final, mientras que stat sí. Los flags
+ *    O_CREAT/O_TRUNC crean o vacían el destino, y 0666 queda sujeto a umask.
+ */
